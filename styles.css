@@ -140,6 +140,55 @@ h3,
   padding-bottom: 0.1rem;
 }
 
+.header-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.login-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.login-topbar .login-back {
+  margin-bottom: 0;
+}
+
+.lang-switch-light {
+  border-color: rgba(16, 32, 51, 0.18);
+}
+
+.lang-switch-light .lang-btn {
+  color: var(--ink-soft);
+}
+
+.lang-switch-light .lang-btn.is-active,
+.lang-switch-light .lang-btn:hover,
+.lang-switch-light .lang-btn:focus-visible {
+  background: rgba(16, 32, 51, 0.08);
+  color: var(--ink);
+}
+
+.site-header .lang-switch {
+  border-color: currentColor;
+  opacity: 0.9;
+}
+
+.site-header .lang-btn {
+  color: inherit;
+}
+
+.site-header .lang-btn.is-active,
+.site-header .lang-btn:hover,
+.site-header .lang-btn:focus-visible {
+  background: rgba(247, 250, 252, 0.18);
+  color: inherit;
+}
+
 @media (min-width: 820px) {
   .nav {
     display: flex;

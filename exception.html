@@ -36,15 +36,21 @@
       </aside>
 
       <main class="login-panel" id="main">
-        <a class="btn btn-ghost dark login-back" href="login.html">← Back</a>
+        <div class="login-topbar">
+          <a class="btn btn-ghost dark login-back" href="login.html" data-i18n="login.back">← Back</a>
+          <div class="lang-switch lang-switch-light" role="group" aria-label="Language">
+            <button type="button" class="lang-btn" data-lang-btn="zh">中</button>
+            <button type="button" class="lang-btn" data-lang-btn="en">EN</button>
+          </div>
+        </div>
 
         <a class="login-home" href="index.html">
           <span class="logo-mark">101</span>
           <span class="logo-text">HKACC</span>
         </a>
 
-        <h1>Exception request</h1>
-        <p class="login-intro">
+        <h1 data-i18n="exception.title">Exception request</h1>
+        <p class="login-intro" data-i18n="exception.intro">
           Use this page only if your Gmail is <strong>not</strong>
           <code>101sqn.(m/f)xxxxxxx@gmail.com</code> (digits after m/f). An admin
           must approve your request before you can sign in.
@@ -131,6 +137,7 @@
       </main>
     </div>
 
+    <script src="i18n.js?v=2"></script>
     <script src="auth.js?v=5"></script>
     <script src="exception.js?v=2"></script>
   </body>

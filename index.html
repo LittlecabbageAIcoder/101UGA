@@ -25,15 +25,21 @@
         <span class="logo-text">HKACC</span>
       </a>
       <nav class="nav" aria-label="Primary">
-        <a href="#about">About</a>
-        <a href="#cadets-life">Cadets' Life</a>
-        <a href="#news-events">News &amp; Events</a>
-        <a href="#resources">Resources</a>
-        <a href="#links">Links</a>
-        <a href="#contact">Contact</a>
-        <a href="login.html">Login</a>
+        <a href="#about" data-i18n="public.nav.about">About</a>
+        <a href="#cadets-life" data-i18n="public.nav.cadets">Cadets' Life</a>
+        <a href="#news-events" data-i18n="public.nav.news">News &amp; Events</a>
+        <a href="#resources" data-i18n="public.nav.resources">Resources</a>
+        <a href="#links" data-i18n="public.nav.links">Links</a>
+        <a href="#contact" data-i18n="public.nav.contact">Contact</a>
+        <a href="login.html" data-i18n="public.nav.login">Login</a>
       </nav>
-      <a class="nav-cta" href="login.html">Member login</a>
+      <div class="header-end">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" data-lang-btn="zh">中</button>
+          <button type="button" class="lang-btn" data-lang-btn="en">EN</button>
+        </div>
+        <a class="nav-cta" href="login.html" data-i18n="public.nav.member">Member login</a>
+      </div>
     </header>
 
     <main id="main">
@@ -54,16 +60,16 @@
             <span class="brand-en">No. 101 Squadron</span>
             <span class="brand-zh">第101中隊</span>
           </p>
-          <h1 class="reveal" style="--d: 120ms">
+          <h1 class="reveal" style="--d: 120ms" data-i18n="public.hero.h1">
             For UGA students,<br />by UGA students.
           </h1>
-          <p class="lede reveal" style="--d: 220ms">
+          <p class="lede reveal" style="--d: 220ms" data-i18n="public.hero.lede">
             Hong Kong Air Cadet Corps · Hong Kong Island Wing ·
             <em>To strive, to seek, to find, and not to yield</em>
           </p>
           <div class="cta-row reveal" style="--d: 320ms">
-            <a class="btn btn-primary" href="#about">About 101 Sqn</a>
-            <a class="btn btn-ghost" href="#cadets-life">Cadets' Life</a>
+            <a class="btn btn-primary" href="#about" data-i18n="public.hero.about">About 101 Sqn</a>
+            <a class="btn btn-ghost" href="#cadets-life" data-i18n="public.hero.cadets">Cadets' Life</a>
           </div>
         </div>
       </section>
@@ -265,9 +271,9 @@
 
       <section class="section news-events" id="news-events">
         <div class="section-inner">
-          <p class="eyebrow">News &amp; Events · 消息與活動</p>
-          <h2 id="events">Latest HKACC memos · 最新通告</h2>
-          <p class="section-lede">
+          <p class="eyebrow" data-i18n="public.news.eyebrow">News &amp; Events · 消息與活動</p>
+          <h2 id="events" data-i18n="public.news.title">Latest HKACC memos · 最新通告</h2>
+          <p class="section-lede" data-i18n="public.news.lede">
             Corps notices from the official HKACC memos board. Saturday meeting at HKUGA
             College remains every week — check memos for courses, camps, and HQ orders.
           </p>
@@ -279,7 +285,7 @@
             </li>
           </ul>
           <p class="section-more">
-            Full corps memos:
+            <span data-i18n="public.news.more">Full corps memos:</span>
             <a
               href="https://www.aircadets.org.hk/zh/info/memos/"
               target="_blank"
@@ -464,7 +470,8 @@
       </p>
     </footer>
 
+    <script src="i18n.js?v=2"></script>
     <script src="main.js"></script>
-    <script src="memos.js?v=1"></script>
+    <script src="memos.js?v=2"></script>
   </body>
 </html>
