@@ -23,9 +23,6 @@
     return;
   }
 
-  const t = (key, vars) =>
-    window.HKACCI18n?.t?.(key, vars) || key;
-
   const escapeHtml = (value) =>
     String(value || "")
       .replace(/&/g, "&amp;")
@@ -91,7 +88,9 @@
     if (!meetingCountdown) return;
     const { daysUntil } = nextSaturdayInfo();
     meetingCountdown.textContent =
-      daysUntil === 0 ? t("countdown.today") : t("countdown.days", { n: daysUntil });
+      daysUntil === 0
+        ? "Meeting today — roll call 13:45"
+        : `Next Saturday in ${daysUntil} day(s) · roll call 13:45`;
   };
 
   const orderBlocksForRole = (role) => {
@@ -121,26 +120,44 @@
       ).length;
       formsSummaryText.textContent =
         pending > 0
-          ? t("forms.pending", { n: pending })
-          : t("forms.none.pending");
-      formsSummaryCta.textContent = t("forms.cta.review");
+          ? `${pending} form(s) awaiting review.`
+          : "No forms waiting for review.";
+      formsSummaryCta.textContent = "Review forms";
       formsSummary.dataset.state = pending > 0 ? "attention" : "ok";
     } else {
       const mine = forms.length;
       formsSummaryText.textContent =
-        mine > 0 ? t("forms.mine", { n: mine }) : t("forms.none.mine");
-      formsSummaryCta.textContent = t("forms.cta.mine");
+        mine > 0
+          ? `You have ${mine} submitted form(s).`
+          : "No forms submitted yet.";
+      formsSummaryCta.textContent = "Hand in / view forms";
       formsSummary.dataset.state = mine > 0 ? "ok" : "idle";
     }
   };
 
   const applyRoleCopy = (role, label) => {
+    const copy = {
+      cadet: {
+        eyebrow: "Members area · Cadet",
+        title: "Cadet board",
+        lede: "Check Saturday meeting details, hand in forms, and read the latest corps notices.",
+      },
+      officer: {
+        eyebrow: "Officer area · Review",
+        title: "Officer board",
+        lede: "Review cadet forms and follow HQ memos. Officers do not hand in forms.",
+      },
+      admin: {
+        eyebrow: "Admin area · Manage",
+        title: "Admin dashboard",
+        lede: "Create accounts, approve exceptions, manage members, and monitor notices.",
+      },
+    };
     const key = role === "admin" || role === "officer" ? role : "cadet";
-    if (areaEyebrow) areaEyebrow.textContent = t(`role.${key}.eyebrow`);
-    if (boardTitle) boardTitle.textContent = t(`role.${key}.title`);
-    if (boardLede) {
-      boardLede.textContent = `${t(`role.${key}.lede`)} (${label})`;
-    }
+    const text = copy[key];
+    if (areaEyebrow) areaEyebrow.textContent = text.eyebrow;
+    if (boardTitle) boardTitle.textContent = text.title;
+    if (boardLede) boardLede.textContent = `${text.lede} (${label})`;
   };
 
   const renderAdminLists = async () => {
@@ -378,11 +395,6 @@
       wireAdmin();
     }
 
-    window.addEventListener("hkacc:lang", () => {
-      applyRoleCopy(role, label);
-      renderCountdown();
-      renderFormsSummary(me);
-    });
   };
 
   logoutBtn?.addEventListener("click", () => {

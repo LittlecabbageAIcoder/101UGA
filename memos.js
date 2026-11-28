@@ -16,8 +16,7 @@
   const formatDate = (isoDate) => {
     try {
       const [y, m, d] = String(isoDate).split("-").map(Number);
-      const lang = window.HKACCI18n?.getLang?.() === "zh" ? "zh-HK" : "en-HK";
-      return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(lang, {
+      return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-HK", {
         timeZone: "Asia/Hong_Kong",
         year: "numeric",
         month: "short",
@@ -101,11 +100,7 @@
   const updateCount = (shown, total) => {
     const el = document.getElementById("memo-count");
     if (!el) return;
-    const lang = window.HKACCI18n?.getLang?.() || "en";
-    el.textContent =
-      lang === "zh"
-        ? `顯示 ${shown} / ${total} 則`
-        : `Showing ${shown} of ${total}`;
+    el.textContent = `Showing ${shown} of ${total}`;
   };
 
   const filterItems = (query) => {
@@ -184,10 +179,6 @@
       localStorage.setItem(SEEN_KEY, JSON.stringify(map));
     });
 
-    window.addEventListener("hkacc:lang", () => {
-      if (membersList) refreshMembersList();
-      if (homeList) renderNoticeList(homeList, allItems, { limit: 10, mode: "news" });
-    });
   };
 
   if (document.readyState === "loading") {
