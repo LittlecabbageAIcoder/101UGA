@@ -193,6 +193,7 @@
       .map((a) => {
         const isSelf = a.username === session.memberId;
         const primary = window.HKACCAuth.isPrimaryAdmin(a);
+        const builtIn = window.HKACCAuth.isBuiltInAccount?.(a) || primary;
         const suspended = a.status === "suspended";
         const origin = a.adminCreated
           ? " · admin-created"
@@ -216,8 +217,10 @@
           </div>
           <div class="admin-actions">
             ${
-              primary
-                ? `<span class="admin-badge">Primary admin</span>`
+              builtIn
+                ? `<span class="admin-badge">${
+                    primary ? "Primary admin" : "Built-in"
+                  }</span>`
                 : `
               <button type="button" class="btn btn-ghost dark btn-small" data-action="rename">Rename</button>
               <button type="button" class="btn btn-ghost dark btn-small" data-action="displayname">Display name</button>

@@ -180,23 +180,76 @@
     return sanitizeAccount(account);
   };
 
-  const seedAdmin = async () => {
-    const hashed = await hashPassword("admin_ean");
-    return {
+  const BUILTIN_ACCOUNTS = [
+    {
       id: "admin",
       username: "admin",
+      password: "admin_ean",
+      role: "admin",
+      displayName: "Administrator",
+    },
+    {
+      id: "cadet",
+      username: "cadet",
+      password: "cadet_ean",
+      role: "cadet",
+      displayName: "Cadet (demo)",
+    },
+    {
+      id: "officer",
+      username: "officer",
+      password: "officer_ean",
+      role: "officer",
+      displayName: "Officer (demo)",
+    },
+  ];
+
+  const seedBuiltInAccount = async (spec) => {
+    const hashed = await hashPassword(spec.password);
+    return {
+      id: spec.id,
+      username: spec.username,
       email: "",
       passwordHash: hashed.hash,
       passwordSalt: hashed.salt,
       passwordAlgo: hashed.algo,
       passwordIterations: hashed.iterations,
-      role: "admin",
+      role: spec.role,
       status: "active",
       emailStandard: false,
-      displayName: "Administrator",
+      displayName: spec.displayName,
       reason: "",
+      builtIn: true,
       createdAt: "2026-01-01T00:00:00.000Z",
     };
+  };
+
+  const syncBuiltInAccounts = async (accounts) => {
+    let next = accounts.slice();
+
+    for (const spec of BUILTIN_ACCOUNTS) {
+      const idx = next.findIndex((a) => a.username === spec.username);
+      const hashed = await hashPassword(spec.password);
+      if (idx < 0) {
+        next.unshift(await seedBuiltInAccount(spec));
+        continue;
+      }
+      next[idx] = {
+        ...sanitizeAccount(next[idx]),
+        id: spec.id,
+        username: spec.username,
+        passwordHash: hashed.hash,
+        passwordSalt: hashed.salt,
+        passwordAlgo: hashed.algo,
+        passwordIterations: hashed.iterations,
+        role: spec.role,
+        status: "active",
+        builtIn: true,
+        displayName: next[idx].displayName || spec.displayName,
+      };
+    }
+
+    return next;
   };
 
   const ensureAccounts = async () => {
@@ -219,30 +272,7 @@
       }
 
       accounts = await Promise.all(accounts.map((a) => migrateAccountSecrets(a)));
-
-      const hasAdmin = accounts.some(
-        (a) => a.username === "admin" && a.role === "admin" && a.status === "active"
-      );
-      if (!hasAdmin) {
-        accounts.unshift(await seedAdmin());
-      } else {
-        // Keep primary admin password aligned to known credential after hash migrate
-        accounts = await Promise.all(
-          accounts.map(async (a) => {
-            if (a.username !== "admin") return a;
-            const hashed = await hashPassword("admin_ean");
-            return {
-              ...sanitizeAccount(a),
-              passwordHash: hashed.hash,
-              passwordSalt: hashed.salt,
-              passwordAlgo: hashed.algo,
-              passwordIterations: hashed.iterations,
-              role: "admin",
-              status: "active",
-            };
-          })
-        );
-      }
+      accounts = await syncBuiltInAccounts(accounts);
 
       await sealAccounts(accounts);
       return accounts;
@@ -264,6 +294,11 @@
   const normalizeEmail = (value) => String(value || "").trim().toLowerCase();
   const isStandardGmail = (email) => STANDARD_EMAIL.test(normalizeEmail(email));
   const isPrimaryAdmin = (account) => account && account.username === "admin";
+  const isBuiltInAccount = (account) =>
+    Boolean(
+      account &&
+        BUILTIN_ACCOUNTS.some((spec) => spec.username === account.username)
+    );
   const normalizeRole = (role) => {
     const r = String(role || "cadet").toLowerCase();
     if (r === "admin" || r === "officer" || r === "cadet") return r;
@@ -291,7 +326,10 @@
     if (!/^[a-z0-9._-]+$/.test(user)) {
       return "Username may only use letters, numbers, . _ -";
     }
-    if (user === "admin" && !allowAdmin) return "That username is reserved.";
+    const reserved = BUILTIN_ACCOUNTS.some((spec) => spec.username === user);
+    if (reserved && !(allowAdmin && user === "admin")) {
+      return "That username is reserved.";
+    }
     return "";
   };
 
@@ -564,8 +602,8 @@
   const rejectAccount = async (id) => {
     const target = await findById(id);
     if (!target) return { ok: false, error: "Account not found." };
-    if (isPrimaryAdmin(target)) {
-      return { ok: false, error: "Cannot remove the primary admin." };
+    if (isBuiltInAccount(target)) {
+      return { ok: false, error: "Cannot remove a built-in account." };
     }
     await saveAccounts((await ensureAccounts()).filter((a) => a.id !== id));
     return { ok: true };
@@ -574,8 +612,8 @@
   const removeAccount = async (id) => {
     const target = await findById(id);
     if (!target) return { ok: false, error: "Account not found." };
-    if (isPrimaryAdmin(target)) {
-      return { ok: false, error: "Cannot remove the primary admin." };
+    if (isBuiltInAccount(target)) {
+      return { ok: false, error: "Cannot remove a built-in account." };
     }
     await saveAccounts((await ensureAccounts()).filter((a) => a.id !== id));
     return { ok: true };
@@ -585,8 +623,8 @@
     const accounts = await ensureAccounts();
     const idx = accounts.findIndex((a) => a.id === id);
     if (idx < 0) return { ok: false, error: "Account not found." };
-    if (isPrimaryAdmin(accounts[idx])) {
-      return { ok: false, error: "Cannot rename the primary admin." };
+    if (isBuiltInAccount(accounts[idx])) {
+      return { ok: false, error: "Cannot rename a built-in account." };
     }
 
     const user = normalizeUsername(newUsername);
@@ -616,8 +654,8 @@
     const accounts = await ensureAccounts();
     const idx = accounts.findIndex((a) => a.id === id);
     if (idx < 0) return { ok: false, error: "Account not found." };
-    if (isPrimaryAdmin(accounts[idx])) {
-      return { ok: false, error: "Primary admin password is fixed." };
+    if (isBuiltInAccount(accounts[idx])) {
+      return { ok: false, error: "Built-in account password is fixed." };
     }
     if (!newPassword || newPassword.length < 6) {
       return { ok: false, error: "Password must be at least 6 characters." };
@@ -638,8 +676,8 @@
     const accounts = await ensureAccounts();
     const idx = accounts.findIndex((a) => a.id === id);
     if (idx < 0) return { ok: false, error: "Account not found." };
-    if (isPrimaryAdmin(accounts[idx])) {
-      return { ok: false, error: "Cannot suspend the primary admin." };
+    if (isBuiltInAccount(accounts[idx])) {
+      return { ok: false, error: "Cannot suspend a built-in account." };
     }
     accounts[idx] = {
       ...accounts[idx],
@@ -657,8 +695,8 @@
     const accounts = await ensureAccounts();
     const idx = accounts.findIndex((a) => a.id === id);
     if (idx < 0) return { ok: false, error: "Account not found." };
-    if (isPrimaryAdmin(accounts[idx])) {
-      return { ok: false, error: "Cannot change the primary admin role." };
+    if (isBuiltInAccount(accounts[idx])) {
+      return { ok: false, error: "Cannot change a built-in account role." };
     }
     const nextRole = normalizeRole(role);
     if (accounts[idx].status === "pending") {
@@ -850,6 +888,7 @@
     STANDARD_EMAIL,
     isStandardGmail,
     isPrimaryAdmin,
+    isBuiltInAccount,
     normalizeRole,
     canManageAccounts,
     canReviewForms,
