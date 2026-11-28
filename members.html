@@ -179,45 +179,49 @@
             </div>
           </dl>
         </section>
-
-        <section class="members-panel" aria-labelledby="events-heading">
-          <p class="panel-kicker">Links</p>
-          <h2 class="members-heading" id="events-heading">Event list</h2>
-          <ul class="link-stack">
-            <li>
-              <a
-                href="https://www.aircadets.org.hk/zh/info/memos/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span>HKACC corps memos · 通告</span>
-                <span class="link-meta">aircadets.org.hk</span>
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://sites.google.com/view/hkacc101/news-events"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span>101 Sqn news &amp; events</span>
-                <span class="link-meta">Google Site</span>
-              </a>
-            </li>
-            <li>
-              <a href="mailto:hkacc101@gmail.com">
-                <span>Contact squadron</span>
-                <span class="link-meta">hkacc101@gmail.com</span>
-              </a>
-            </li>
-          </ul>
-        </section>
       </div>
+
+      <section class="members-panel memos-panel members-grid-wide" aria-labelledby="events-heading">
+        <p class="panel-kicker">Notices</p>
+        <h2 class="members-heading" id="events-heading">Event list · 通告</h2>
+        <p class="members-events-copy">
+          Official HKACC memos — click a notice name to open it.
+          <a
+            data-memos-source
+            href="https://www.aircadets.org.hk/zh/info/memos/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Full board</a
+          >
+        </p>
+        <ul class="link-stack memo-stack" id="members-memos-list">
+          <li><span class="admin-empty">Loading notices…</span></li>
+        </ul>
+        <ul class="link-stack memo-extra-links">
+          <li>
+            <a
+              href="https://sites.google.com/view/hkacc101/news-events"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>101 Sqn news &amp; events</span>
+              <span class="link-meta">Google Site</span>
+            </a>
+          </li>
+          <li>
+            <a href="mailto:hkacc101@gmail.com">
+              <span>Contact squadron</span>
+              <span class="link-meta">hkacc101@gmail.com</span>
+            </a>
+          </li>
+        </ul>
+      </section>
 
       <p class="join-note"><a href="index.html">← Back to public site</a></p>
     </main>
 
     <script src="auth.js?v=7"></script>
     <script src="members.js?v=10"></script>
+    <script src="memos.js?v=1"></script>
   </body>
 </html>

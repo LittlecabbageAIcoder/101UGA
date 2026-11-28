@@ -517,6 +517,18 @@ h3,
   font-size: 1.15rem;
 }
 
+.news-list h3 a {
+  color: inherit;
+  border-bottom: 1px solid rgba(26, 111, 181, 0.28);
+  transition: color 180ms var(--ease), border-color 180ms var(--ease);
+}
+
+.news-list h3 a:hover,
+.news-list h3 a:focus-visible {
+  color: var(--sky);
+  border-color: var(--sky);
+}
+
 .news-list p {
   margin: 0;
   color: var(--ink-soft);
@@ -1192,6 +1204,10 @@ h3,
 .members-grid {
   display: grid;
   gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.members-grid-wide {
   margin-bottom: 2rem;
 }
 
@@ -1288,6 +1304,37 @@ h3,
   font-weight: 500;
   color: var(--ink-soft);
   white-space: nowrap;
+}
+
+.memo-stack {
+  max-height: 28rem;
+  overflow: auto;
+  padding-right: 0.35rem;
+  margin-top: 0.65rem;
+  border-top: 1px solid var(--line);
+}
+
+.memo-stack .memo-title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.memo-stack a {
+  align-items: flex-start;
+}
+
+.memo-extra-links {
+  margin-top: 1.25rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.memos-panel .members-events-copy a {
+  color: var(--sky);
+  border-bottom: 1px solid rgba(26, 111, 181, 0.3);
 }
 
 .admin-panel {
