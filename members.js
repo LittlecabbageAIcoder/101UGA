@@ -11,12 +11,20 @@
   const membersAdminList = document.getElementById("members-admin-list");
   const createForm = document.getElementById("admin-create-form");
   const createStatus = document.getElementById("create-status");
+  const boardStack = document.getElementById("board-stack");
+  const formsSummary = document.getElementById("forms-summary");
+  const formsSummaryText = document.getElementById("forms-summary-text");
+  const formsSummaryCta = document.getElementById("forms-summary-cta");
+  const meetingCountdown = document.getElementById("meeting-countdown");
 
   const session = window.HKACCAuth.getSession();
   if (!session) {
     window.location.replace("login.html");
     return;
   }
+
+  const t = (key, vars) =>
+    window.HKACCI18n?.t?.(key, vars) || key;
 
   const escapeHtml = (value) =>
     String(value || "")
@@ -53,6 +61,86 @@
     createStatus.hidden = false;
     createStatus.dataset.type = type;
     createStatus.textContent = message;
+  };
+
+  const nextSaturdayInfo = () => {
+    // Asia/Hong_Kong wall clock approximation via en-HK locale parts
+    const now = new Date();
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Hong_Kong",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      weekday: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).formatToParts(now);
+    const get = (type) => parts.find((p) => p.type === type)?.value;
+    const y = Number(get("year"));
+    const m = Number(get("month"));
+    const d = Number(get("day"));
+    const weekday = get("weekday"); // Mon Tue ...
+    const map = { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 0 };
+    const dow = map[weekday] ?? now.getDay();
+    const daysUntil = dow === 6 ? 0 : (6 - dow + 7) % 7;
+    return { daysUntil, y, m, d };
+  };
+
+  const renderCountdown = () => {
+    if (!meetingCountdown) return;
+    const { daysUntil } = nextSaturdayInfo();
+    meetingCountdown.textContent =
+      daysUntil === 0 ? t("countdown.today") : t("countdown.days", { n: daysUntil });
+  };
+
+  const orderBlocksForRole = (role) => {
+    if (!boardStack) return;
+    const order =
+      role === "admin"
+        ? ["admin", "meeting", "memos"]
+        : role === "officer"
+          ? ["memos", "meeting", "admin"]
+          : ["meeting", "memos", "admin"];
+    order.forEach((name) => {
+      const el = boardStack.querySelector(`[data-block="${name}"]`);
+      if (el) boardStack.appendChild(el);
+    });
+  };
+
+  const renderFormsSummary = async (me) => {
+    if (!formsSummary || !formsSummaryText || !formsSummaryCta) return;
+    const canReview = window.HKACCAuth.canReviewForms(me);
+    const forms = await window.HKACCAuth.listMemberForms({
+      mineOnly: !canReview,
+    });
+
+    if (canReview) {
+      const pending = forms.filter(
+        (f) => f.status === "submitted" || f.status === "reviewed"
+      ).length;
+      formsSummaryText.textContent =
+        pending > 0
+          ? t("forms.pending", { n: pending })
+          : t("forms.none.pending");
+      formsSummaryCta.textContent = t("forms.cta.review");
+      formsSummary.dataset.state = pending > 0 ? "attention" : "ok";
+    } else {
+      const mine = forms.length;
+      formsSummaryText.textContent =
+        mine > 0 ? t("forms.mine", { n: mine }) : t("forms.none.mine");
+      formsSummaryCta.textContent = t("forms.cta.mine");
+      formsSummary.dataset.state = mine > 0 ? "ok" : "idle";
+    }
+  };
+
+  const applyRoleCopy = (role, label) => {
+    const key = role === "admin" || role === "officer" ? role : "cadet";
+    if (areaEyebrow) areaEyebrow.textContent = t(`role.${key}.eyebrow`);
+    if (boardTitle) boardTitle.textContent = t(`role.${key}.title`);
+    if (boardLede) {
+      boardLede.textContent = `${t(`role.${key}.lede`)} (${label})`;
+    }
   };
 
   const renderAdminLists = async () => {
@@ -146,23 +234,134 @@
       .join("");
   };
 
+  const wireAdmin = () => {
+    createForm?.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const formData = new FormData(createForm);
+      const submitBtn = createForm.querySelector('[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+      setCreateStatus("", "");
+
+      try {
+        const result = await window.HKACCAuth.adminCreateAccount({
+          displayName: String(formData.get("displayName") || "").trim(),
+          username: String(formData.get("username") || "").trim(),
+          email: String(formData.get("email") || "").trim(),
+          password: String(formData.get("password") || ""),
+          role: String(formData.get("role") || "cadet"),
+        });
+
+        if (!result.ok) {
+          setCreateStatus("error", result.error || "Could not create account.");
+          return;
+        }
+
+        setCreateStatus("ok", result.message || "Account created.");
+        createForm.reset();
+        await renderAdminLists();
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+
+    adminPanel?.addEventListener("click", async (event) => {
+      const button = event.target.closest("button[data-action]");
+      if (!button) return;
+      const row = button.closest("[data-id]");
+      const id = row?.getAttribute("data-id");
+      if (!id) return;
+
+      const action = button.getAttribute("data-action");
+      const account = (await window.HKACCAuth.ensureAccounts()).find(
+        (a) => a.id === id
+      );
+
+      button.disabled = true;
+      try {
+        if (action === "approve") {
+          alertError(await window.HKACCAuth.approveAccount(id));
+        } else if (action === "reject") {
+          if (window.confirm("Reject and delete this exception request?")) {
+            alertError(await window.HKACCAuth.rejectAccount(id));
+          }
+        } else if (action === "make-admin") {
+          alertError(await window.HKACCAuth.setMemberRole(id, "admin"));
+        } else if (action === "make-officer") {
+          alertError(await window.HKACCAuth.setMemberRole(id, "officer"));
+        } else if (action === "make-cadet") {
+          alertError(await window.HKACCAuth.setMemberRole(id, "cadet"));
+        } else if (action === "demote") {
+          if (window.confirm("Set this member back to cadet?")) {
+            alertError(await window.HKACCAuth.setMemberRole(id, "cadet"));
+          }
+        } else if (action === "rename") {
+          const next = window.prompt("New username:", account?.username || "");
+          if (next != null && next.trim()) {
+            alertError(await window.HKACCAuth.renameAccount(id, next));
+          }
+        } else if (action === "displayname") {
+          const next = window.prompt(
+            "New display name:",
+            account?.displayName || account?.username || ""
+          );
+          if (next != null && next.trim()) {
+            alertError(await window.HKACCAuth.updateDisplayName(id, next));
+          }
+        } else if (action === "password") {
+          const next = window.prompt("New password (min 6 characters):", "");
+          if (next != null && next !== "") {
+            alertError(await window.HKACCAuth.resetPassword(id, next));
+          }
+        } else if (action === "suspend") {
+          if (
+            window.confirm(
+              "Suspend this account? They will not be able to sign in."
+            )
+          ) {
+            alertError(await window.HKACCAuth.setSuspended(id, true));
+          }
+        } else if (action === "unsuspend") {
+          alertError(await window.HKACCAuth.setSuspended(id, false));
+        } else if (action === "remove") {
+          if (
+            window.confirm(
+              `Remove account @${account?.username || id}? This cannot be undone.`
+            )
+          ) {
+            const result = await window.HKACCAuth.removeAccount(id);
+            if (!alertError(result)) return;
+            if (account?.username === session.memberId) {
+              window.HKACCAuth.clearSession();
+              window.location.href = "login.html";
+              return;
+            }
+          }
+        }
+        await renderAdminLists();
+      } finally {
+        button.disabled = false;
+      }
+    });
+  };
+
   const start = async () => {
     const accounts = await window.HKACCAuth.ensureAccounts();
     const me = accounts.find((a) => a.username === session.memberId);
-    const isAdmin = me?.role === "admin";
-    const isOfficer = me?.role === "officer";
+    const role = me?.role === "admin" || me?.role === "officer" ? me.role : "cadet";
     const label = me?.displayName || session.displayName || session.memberId || "member";
-    const roleName = window.HKACCAuth.roleLabel(me?.role || session.role);
+    const roleName = window.HKACCAuth.roleLabel(role);
+
+    document.body.dataset.role = role;
+    orderBlocksForRole(role);
+    applyRoleCopy(role, label);
+    renderCountdown();
+
+    if (welcome) welcome.textContent = `${roleName} · ${label}`;
 
     const tileHandin = document.getElementById("tile-handin");
     const tileAbsence = document.getElementById("tile-absence");
     const tileReview = document.getElementById("tile-review");
 
-    if (welcome) {
-      welcome.textContent = `${roleName} · ${isAdmin || isOfficer ? label : session.memberId || "member"}`;
-    }
-
-    // Cadets (+ admins) can hand in forms. Officers only review.
     if (window.HKACCAuth.canSubmitForms(me)) {
       if (tileHandin) tileHandin.hidden = false;
       if (tileAbsence) tileAbsence.hidden = false;
@@ -171,131 +370,19 @@
       if (tileReview) tileReview.hidden = false;
     }
 
-    if (isOfficer && !isAdmin) {
-      if (areaEyebrow) areaEyebrow.textContent = "Officer area · 教官專區";
-      if (boardTitle) boardTitle.textContent = "Officer board";
-      if (boardLede) {
-        boardLede.textContent = `Welcome, ${label}. Review forms handed in by cadets. Officers do not submit forms.`;
-      }
-    }
+    await renderFormsSummary(me);
 
-    if (isAdmin) {
+    if (role === "admin") {
       if (adminPanel) adminPanel.hidden = false;
-      if (areaEyebrow) areaEyebrow.textContent = "Admin area · 管理專區";
-      if (boardTitle) boardTitle.textContent = "Admin dashboard";
-      if (boardLede) {
-        boardLede.textContent = `Welcome, ${label}. Create accounts (any email / role), approve exceptions, and manage members.`;
-      }
       await renderAdminLists();
-
-      createForm?.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        const formData = new FormData(createForm);
-        const submitBtn = createForm.querySelector('[type="submit"]');
-        if (submitBtn) submitBtn.disabled = true;
-        setCreateStatus("", "");
-
-        try {
-          const result = await window.HKACCAuth.adminCreateAccount({
-            displayName: String(formData.get("displayName") || "").trim(),
-            username: String(formData.get("username") || "").trim(),
-            email: String(formData.get("email") || "").trim(),
-            password: String(formData.get("password") || ""),
-            role: String(formData.get("role") || "cadet"),
-          });
-
-          if (!result.ok) {
-            setCreateStatus("error", result.error || "Could not create account.");
-            return;
-          }
-
-          setCreateStatus("ok", result.message || "Account created.");
-          createForm.reset();
-          await renderAdminLists();
-        } finally {
-          if (submitBtn) submitBtn.disabled = false;
-        }
-      });
-
-      adminPanel?.addEventListener("click", async (event) => {
-        const button = event.target.closest("button[data-action]");
-        if (!button) return;
-        const row = button.closest("[data-id]");
-        const id = row?.getAttribute("data-id");
-        if (!id) return;
-
-        const action = button.getAttribute("data-action");
-        const account = (await window.HKACCAuth.ensureAccounts()).find(
-          (a) => a.id === id
-        );
-
-        button.disabled = true;
-        try {
-          if (action === "approve") {
-            alertError(await window.HKACCAuth.approveAccount(id));
-          } else if (action === "reject") {
-            if (window.confirm("Reject and delete this exception request?")) {
-              alertError(await window.HKACCAuth.rejectAccount(id));
-            }
-          } else if (action === "make-admin") {
-            alertError(await window.HKACCAuth.setMemberRole(id, "admin"));
-          } else if (action === "make-officer") {
-            alertError(await window.HKACCAuth.setMemberRole(id, "officer"));
-          } else if (action === "make-cadet") {
-            alertError(await window.HKACCAuth.setMemberRole(id, "cadet"));
-          } else if (action === "demote") {
-            if (window.confirm("Set this member back to cadet?")) {
-              alertError(await window.HKACCAuth.setMemberRole(id, "cadet"));
-            }
-          } else if (action === "rename") {
-            const next = window.prompt("New username:", account?.username || "");
-            if (next != null && next.trim()) {
-              alertError(await window.HKACCAuth.renameAccount(id, next));
-            }
-          } else if (action === "displayname") {
-            const next = window.prompt(
-              "New display name:",
-              account?.displayName || account?.username || ""
-            );
-            if (next != null && next.trim()) {
-              alertError(await window.HKACCAuth.updateDisplayName(id, next));
-            }
-          } else if (action === "password") {
-            const next = window.prompt("New password (min 6 characters):", "");
-            if (next != null && next !== "") {
-              alertError(await window.HKACCAuth.resetPassword(id, next));
-            }
-          } else if (action === "suspend") {
-            if (
-              window.confirm(
-                "Suspend this account? They will not be able to sign in."
-              )
-            ) {
-              alertError(await window.HKACCAuth.setSuspended(id, true));
-            }
-          } else if (action === "unsuspend") {
-            alertError(await window.HKACCAuth.setSuspended(id, false));
-          } else if (action === "remove") {
-            if (
-              window.confirm(
-                `Remove account @${account?.username || id}? This cannot be undone.`
-              )
-            ) {
-              const result = await window.HKACCAuth.removeAccount(id);
-              if (!alertError(result)) return;
-              if (account?.username === session.memberId) {
-                window.HKACCAuth.clearSession();
-                window.location.href = "login.html";
-                return;
-              }
-            }
-          }
-          await renderAdminLists();
-        } finally {
-          button.disabled = false;
-        }
-      });
+      wireAdmin();
     }
+
+    window.addEventListener("hkacc:lang", () => {
+      applyRoleCopy(role, label);
+      renderCountdown();
+      renderFormsSummary(me);
+    });
   };
 
   logoutBtn?.addEventListener("click", () => {

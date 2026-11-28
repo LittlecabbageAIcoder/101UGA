@@ -12,19 +12,23 @@
     />
     <link rel="stylesheet" href="styles.css" />
   </head>
-  <body class="members-page">
+  <body class="members-page" data-role="cadet" data-lang="zh">
     <header class="members-header">
       <a class="logo" href="index.html" aria-label="HKACC 101 Squadron home">
         <span class="logo-mark">101</span>
         <span class="logo-text">HKACC</span>
       </a>
       <nav class="members-nav" aria-label="Member">
-        <a href="members.html" aria-current="page">Board</a>
-        <a href="forms.html">Forms</a>
+        <a href="members.html" aria-current="page" data-i18n="nav.board">Board</a>
+        <a href="forms.html" data-i18n="nav.forms">Forms</a>
       </nav>
       <div class="members-user">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn is-active" data-lang-btn="zh">中</button>
+          <button type="button" class="lang-btn" data-lang-btn="en">EN</button>
+        </div>
         <span class="members-chip" id="welcome">Welcome</span>
-        <button class="btn btn-ghost dark btn-small" type="button" id="logout-btn">
+        <button class="btn btn-ghost dark btn-small" type="button" id="logout-btn" data-i18n="nav.signout">
           Sign out
         </button>
       </div>
@@ -36,8 +40,7 @@
           <p class="eyebrow" id="area-eyebrow">Members area · 團員專區</p>
           <h1 id="board-title">Squadron board</h1>
           <p class="section-lede" id="board-lede">
-            Signed in to No. 101 Squadron. Hand in forms, check Saturday meeting
-            details, and follow squadron news.
+            Signed in to No. 101 Squadron.
           </p>
         </div>
         <div class="members-hero-aside" aria-hidden="true">
@@ -51,177 +54,230 @@
         </div>
       </header>
 
-      <section class="members-actions" aria-label="Quick actions">
-        <a class="action-tile" href="forms.html" id="tile-handin" hidden>
-          <span class="action-kicker">Forms</span>
-          <strong>Hand in forms</strong>
-          <span>Event replies and returns</span>
+      <section class="forms-summary" id="forms-summary" aria-live="polite">
+        <p class="forms-summary-text" id="forms-summary-text">Checking forms…</p>
+        <a class="btn btn-primary btn-small" href="forms.html" id="forms-summary-cta">Open forms</a>
+      </section>
+
+      <section class="members-actions" id="members-actions" aria-label="Quick actions">
+        <a class="action-tile" href="forms.html" id="tile-handin" hidden data-for="cadet admin">
+          <span class="action-kicker" data-i18n="tile.forms.kicker">Forms</span>
+          <strong data-i18n="tile.forms.title">Hand in forms</strong>
+          <span data-i18n="tile.forms.desc">Event replies and returns</span>
         </a>
-        <a class="action-tile" href="forms.html#absence" id="tile-absence" hidden>
-          <span class="action-kicker">Leave</span>
-          <strong>Parents letter of absence</strong>
-          <span>Submit leave with parent acknowledgement</span>
+        <a class="action-tile" href="forms.html#absence" id="tile-absence" hidden data-for="cadet admin">
+          <span class="action-kicker" data-i18n="tile.leave.kicker">Leave</span>
+          <strong data-i18n="tile.leave.title">Parents letter of absence</strong>
+          <span data-i18n="tile.leave.desc">Submit leave with parent acknowledgement</span>
         </a>
-        <a class="action-tile" href="forms.html" id="tile-review" hidden>
-          <span class="action-kicker">Review</span>
-          <strong>Check submitted forms</strong>
-          <span>Review event forms and parents letters from cadets</span>
+        <a class="action-tile" href="forms.html" id="tile-review" hidden data-for="officer admin">
+          <span class="action-kicker" data-i18n="tile.review.kicker">Review</span>
+          <strong data-i18n="tile.review.title">Check submitted forms</strong>
+          <span data-i18n="tile.review.desc">Review event forms and parents letters from cadets</span>
         </a>
         <a
           class="action-tile"
-          href="https://www.aircadets.org.hk/zh/info/memos/"
-          target="_blank"
-          rel="noopener noreferrer"
+          href="#events-heading"
+          id="tile-memos"
         >
-          <span class="action-kicker">Memos</span>
-          <strong>HKACC corps memos</strong>
-          <span>Official notices · 通告</span>
+          <span class="action-kicker" data-i18n="tile.memos.kicker">Memos</span>
+          <strong data-i18n="tile.memos.title">Event list / notices</strong>
+          <span data-i18n="tile.memos.desc">Search and open official HKACC memos</span>
         </a>
       </section>
 
-      <section class="admin-panel" id="admin-panel" hidden>
-        <div class="admin-panel-head">
-          <h2 class="members-heading">Admin tools</h2>
-          <p class="members-events-copy">
-            Create accounts without the standard Gmail format, review exception
-            requests, and manage members. Passwords are hashed (PBKDF2); vault
-            data stays encrypted in this browser.
-          </p>
-        </div>
-
-        <div class="admin-create">
-          <h3 class="members-subheading">Create account</h3>
-          <p class="admin-create-note">
-            Admins may assign any email — the
-            <code>101sqn.(m/f)digits@gmail.com</code> rule is waived. The new
-            account is active immediately.
-          </p>
-          <form class="admin-create-form" id="admin-create-form" novalidate>
-            <div class="admin-create-grid">
-              <div class="field">
-                <label for="create-display">Display name</label>
-                <input id="create-display" name="displayName" type="text" autocomplete="name" />
-              </div>
-              <div class="field">
-                <label for="create-username">Username</label>
-                <input
-                  id="create-username"
-                  name="username"
-                  type="text"
-                  autocomplete="off"
-                  required
-                  minlength="3"
-                />
-              </div>
-              <div class="field">
-                <label for="create-email">Email (any format)</label>
-                <input
-                  id="create-email"
-                  name="email"
-                  type="email"
-                  autocomplete="off"
-                  required
-                  placeholder="name@example.com"
-                />
-              </div>
-              <div class="field">
-                <label for="create-password">Temporary password</label>
-                <input
-                  id="create-password"
-                  name="password"
-                  type="text"
-                  autocomplete="new-password"
-                  required
-                  minlength="6"
-                />
-              </div>
-              <div class="field">
-                <label for="create-role">Role</label>
-                <select id="create-role" name="role">
-                  <option value="cadet" selected>Cadet</option>
-                  <option value="officer">Officer (review forms only)</option>
-                  <option value="admin">Admin</option>
-                </select>
-              </div>
-            </div>
-            <p class="form-status" id="create-status" hidden role="status"></p>
-            <button class="btn btn-primary" type="submit">Create account</button>
-          </form>
-        </div>
-
-        <h3 class="members-subheading">Pending exception requests</h3>
-        <div id="pending-list" class="admin-list"></div>
-
-        <h3 class="members-subheading">Member accounts</h3>
-        <div id="members-admin-list" class="admin-list"></div>
-      </section>
-
-      <div class="members-grid">
-        <section class="members-panel meeting-panel" aria-labelledby="next-meeting-heading">
-          <p class="panel-kicker">This week</p>
-          <h2 class="members-heading" id="next-meeting-heading">Next meeting</h2>
+      <div class="board-stack" id="board-stack">
+        <section
+          class="members-panel meeting-panel board-block"
+          id="meeting-panel"
+          data-block="meeting"
+          aria-labelledby="next-meeting-heading"
+        >
+          <p class="panel-kicker" data-i18n="meeting.kicker">This week</p>
+          <h2 class="members-heading" id="next-meeting-heading" data-i18n="meeting.title">
+            Next meeting
+          </h2>
+          <p class="meeting-countdown" id="meeting-countdown">Calculating…</p>
           <dl class="meeting-facts">
             <div>
-              <dt>Schedule</dt>
-              <dd>Every Saturday · <strong>14:00–17:00</strong></dd>
+              <dt data-i18n="meeting.schedule">Schedule</dt>
+              <dd data-i18n="meeting.schedule.val">Every Saturday · <strong>14:00–17:00</strong></dd>
             </div>
             <div>
-              <dt>Roll call</dt>
-              <dd><strong>13:45</strong> sharp — arrive before the meeting starts</dd>
+              <dt data-i18n="meeting.roll">Roll call</dt>
+              <dd data-i18n="meeting.roll.val"><strong>13:45</strong> sharp — arrive before the meeting starts</dd>
             </div>
             <div>
-              <dt>Location</dt>
-              <dd>HKUGA College · 港大同學會書院, Wong Chuk Hang</dd>
+              <dt data-i18n="meeting.location">Location</dt>
+              <dd data-i18n="meeting.location.val">HKUGA College · 港大同學會書院, Wong Chuk Hang</dd>
             </div>
             <div>
-              <dt>Uniform</dt>
-              <dd>Working blue / PT kit as advised by duty NCO</dd>
+              <dt data-i18n="meeting.uniform">Uniform</dt>
+              <dd data-i18n="meeting.uniform.val">Working blue / PT kit as advised by duty NCO</dd>
             </div>
           </dl>
         </section>
-      </div>
 
-      <section class="members-panel memos-panel members-grid-wide" aria-labelledby="events-heading">
-        <p class="panel-kicker">Notices</p>
-        <h2 class="members-heading" id="events-heading">Event list · 通告</h2>
-        <p class="members-events-copy">
-          Official HKACC memos — click a notice name to open it.
-          <a
-            data-memos-source
-            href="https://www.aircadets.org.hk/zh/info/memos/"
-            target="_blank"
-            rel="noopener noreferrer"
-            >Full board</a
-          >
-        </p>
-        <ul class="link-stack memo-stack" id="members-memos-list">
-          <li><span class="admin-empty">Loading notices…</span></li>
-        </ul>
-        <ul class="link-stack memo-extra-links">
-          <li>
+        <section class="admin-panel board-block" id="admin-panel" data-block="admin" hidden>
+          <div class="admin-panel-head">
+            <h2 class="members-heading" data-i18n="admin.title">Admin tools</h2>
+            <p class="members-events-copy" data-i18n="admin.lede">
+              Create accounts without the standard Gmail format, review exception
+              requests, and manage members.
+            </p>
+          </div>
+
+          <div class="admin-create">
+            <h3 class="members-subheading" data-i18n="admin.create">Create account</h3>
+            <p class="admin-create-note" data-i18n="admin.create.note">
+              Admins may assign any email — the
+              <code>101sqn.(m/f)digits@gmail.com</code> rule is waived. The new
+              account is active immediately.
+            </p>
+            <form class="admin-create-form" id="admin-create-form" novalidate>
+              <div class="admin-create-grid">
+                <div class="field">
+                  <label for="create-display" data-i18n="admin.display">Display name</label>
+                  <input id="create-display" name="displayName" type="text" autocomplete="name" />
+                </div>
+                <div class="field">
+                  <label for="create-username" data-i18n="admin.username">Username</label>
+                  <input
+                    id="create-username"
+                    name="username"
+                    type="text"
+                    autocomplete="off"
+                    required
+                    minlength="3"
+                  />
+                </div>
+                <div class="field">
+                  <label for="create-email" data-i18n="admin.email">Email (any format)</label>
+                  <input
+                    id="create-email"
+                    name="email"
+                    type="email"
+                    autocomplete="off"
+                    required
+                    placeholder="name@example.com"
+                  />
+                </div>
+                <div class="field">
+                  <label for="create-password" data-i18n="admin.password">Temporary password</label>
+                  <input
+                    id="create-password"
+                    name="password"
+                    type="text"
+                    autocomplete="new-password"
+                    required
+                    minlength="6"
+                  />
+                </div>
+                <div class="field">
+                  <label for="create-role" data-i18n="admin.role">Role</label>
+                  <select id="create-role" name="role">
+                    <option value="cadet" selected>Cadet</option>
+                    <option value="officer">Officer (review forms only)</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                </div>
+              </div>
+              <p class="form-status" id="create-status" hidden role="status"></p>
+              <button class="btn btn-primary" type="submit" data-i18n="admin.create.btn">
+                Create account
+              </button>
+            </form>
+          </div>
+
+          <h3 class="members-subheading" data-i18n="admin.pending">Pending exception requests</h3>
+          <div id="pending-list" class="admin-list"></div>
+
+          <h3 class="members-subheading" data-i18n="admin.members">Member accounts</h3>
+          <div id="members-admin-list" class="admin-list"></div>
+        </section>
+
+        <section
+          class="members-panel memos-panel board-block"
+          id="memos-panel"
+          data-block="memos"
+          aria-labelledby="events-heading"
+        >
+          <p class="panel-kicker" data-i18n="memos.kicker">Notices</p>
+          <h2 class="members-heading" id="events-heading" data-i18n="memos.title">
+            Event list · 通告
+          </h2>
+          <p class="members-events-copy">
+            <span data-i18n="memos.lede">Official HKACC memos — click a notice name to open it.</span>
             <a
-              href="https://sites.google.com/view/hkacc101/news-events"
+              data-memos-source
+              href="https://www.aircadets.org.hk/zh/info/memos/"
               target="_blank"
               rel="noopener noreferrer"
+              data-i18n="memos.full"
+              >Full board</a
             >
-              <span>101 Sqn news &amp; events</span>
-              <span class="link-meta">Google Site</span>
-            </a>
-          </li>
-          <li>
-            <a href="mailto:hkacc101@gmail.com">
-              <span>Contact squadron</span>
-              <span class="link-meta">hkacc101@gmail.com</span>
-            </a>
-          </li>
-        </ul>
-      </section>
+          </p>
+          <div class="memo-toolbar">
+            <label class="memo-search-field" for="memo-search">
+              <span class="visually-hidden" data-i18n="memos.search">Search notices</span>
+              <input
+                id="memo-search"
+                type="search"
+                placeholder="Search Msg / keyword…"
+                data-i18n-placeholder="memos.search.ph"
+                autocomplete="off"
+              />
+            </label>
+            <p class="memo-count" id="memo-count" aria-live="polite"></p>
+          </div>
+          <ul class="link-stack memo-stack" id="members-memos-list">
+            <li><span class="admin-empty">Loading notices…</span></li>
+          </ul>
+        </section>
+      </div>
 
-      <p class="join-note"><a href="index.html">← Back to public site</a></p>
+      <aside class="duty-strip" aria-label="Squadron contacts">
+        <div>
+          <span class="duty-label" data-i18n="duty.base">Meeting base</span>
+          <strong data-i18n="duty.base.val">HKUGA College · Wong Chuk Hang</strong>
+        </div>
+        <div>
+          <span class="duty-label" data-i18n="duty.contact">Squadron contact</span>
+          <strong><a href="mailto:hkacc101@gmail.com">hkacc101@gmail.com</a></strong>
+        </div>
+        <div>
+          <span class="duty-label" data-i18n="duty.map">Map</span>
+          <strong>
+            <a
+              href="https://maps.google.com/?q=HKUGA+College+9+Nam+Fung+Road+Wong+Chuk+Hang"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-i18n="duty.map.link"
+              >Open location</a
+            >
+          </strong>
+        </div>
+        <div>
+          <span class="duty-label" data-i18n="duty.sqn">101 Sqn site</span>
+          <strong>
+            <a
+              href="https://sites.google.com/view/hkacc101"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Google Site</a
+            >
+          </strong>
+        </div>
+      </aside>
+
+      <p class="join-note">
+        <a href="index.html" data-i18n="nav.public">← Back to public site</a>
+      </p>
     </main>
 
     <script src="auth.js?v=7"></script>
-    <script src="members.js?v=10"></script>
-    <script src="memos.js?v=1"></script>
+    <script src="i18n.js?v=1"></script>
+    <script src="memos.js?v=2"></script>
+    <script src="members.js?v=11"></script>
   </body>
 </html>
